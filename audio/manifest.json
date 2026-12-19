@@ -1,0 +1,562 @@
+{
+  "colette_greet": {
+    "who": "colette",
+    "text": "Bonjour ! Bienvenue à la boulangerie !",
+    "file": "audio/colette_greet.mp3"
+  },
+  "w_croissant": {
+    "who": "colette",
+    "text": "le croissant",
+    "file": "audio/w_croissant.mp3"
+  },
+  "p_croissant": {
+    "who": "colette",
+    "text": "Un croissant tout chaud, s'il vous plaît !",
+    "file": "audio/p_croissant.mp3"
+  },
+  "w_baguette": {
+    "who": "colette",
+    "text": "la baguette",
+    "file": "audio/w_baguette.mp3"
+  },
+  "p_baguette": {
+    "who": "colette",
+    "text": "Une bonne baguette bien fraîche !",
+    "file": "audio/p_baguette.mp3"
+  },
+  "w_painchoc": {
+    "who": "colette",
+    "text": "le pain au chocolat",
+    "file": "audio/w_painchoc.mp3"
+  },
+  "p_painchoc": {
+    "who": "colette",
+    "text": "J'voudrais un pain au chocolat.",
+    "file": "audio/p_painchoc.mp3"
+  },
+  "w_tarte": {
+    "who": "colette",
+    "text": "la tarte aux fraises",
+    "file": "audio/w_tarte.mp3"
+  },
+  "p_tarte": {
+    "who": "colette",
+    "text": "Mmm, la tarte aux fraises est délicieuse !",
+    "file": "audio/p_tarte.mp3"
+  },
+  "w_chocolat": {
+    "who": "colette",
+    "text": "le chocolat chaud",
+    "file": "audio/w_chocolat.mp3"
+  },
+  "p_chocolat": {
+    "who": "colette",
+    "text": "Aïe, c'est chaud ! Un chocolat chaud !",
+    "file": "audio/p_chocolat.mp3"
+  },
+  "w_eaufroide": {
+    "who": "colette",
+    "text": "l'eau froide",
+    "file": "audio/w_eaufroide.mp3"
+  },
+  "p_eaufroide": {
+    "who": "colette",
+    "text": "Brr, c'est froid ! De l'eau bien froide.",
+    "file": "audio/p_eaufroide.mp3"
+  },
+  "w_sac": {
+    "who": "colette",
+    "text": "le sac",
+    "file": "audio/w_sac.mp3"
+  },
+  "p_sac": {
+    "who": "colette",
+    "text": "Je mets ça dans le sac.",
+    "file": "audio/p_sac.mp3"
+  },
+  "w_cloche": {
+    "who": "colette",
+    "text": "la cloche",
+    "file": "audio/w_cloche.mp3"
+  },
+  "p_cloche": {
+    "who": "colette",
+    "text": "Bonjour ! J'arrive tout de suite !",
+    "file": "audio/p_cloche.mp3"
+  },
+  "colette_q1": {
+    "who": "colette",
+    "text": "Bonjour ! Tu me donnes un croissant, s'il te plaît ?",
+    "file": "audio/colette_q1.mp3"
+  },
+  "colette_q1_hint": {
+    "who": "colette",
+    "text": "Regarde là, le croissant doré !",
+    "file": "audio/colette_q1_hint.mp3"
+  },
+  "colette_q1_ok": {
+    "who": "colette",
+    "text": "Merci beaucoup ! C'est exactement ça !",
+    "file": "audio/colette_q1_ok.mp3"
+  },
+  "colette_q2": {
+    "who": "colette",
+    "text": "Brr, j'ai froid ! Donne-moi quelque chose de chaud, s'il te plaît !",
+    "file": "audio/colette_q2.mp3"
+  },
+  "colette_q2_hint": {
+    "who": "colette",
+    "text": "Chaud ! Regarde la tasse qui fume !",
+    "file": "audio/colette_q2_hint.mp3"
+  },
+  "colette_q2_ok": {
+    "who": "colette",
+    "text": "Ah, merci ! C'est bien chaud, ça fait du bien !",
+    "file": "audio/colette_q2_ok.mp3"
+  },
+  "colette_q3": {
+    "who": "colette",
+    "text": "À toi ! Dis-moi : un croissant, s'il vous plaît.",
+    "file": "audio/colette_q3.mp3"
+  },
+  "colette_q3_target": {
+    "who": "colette",
+    "text": "Un croissant, s'il vous plaît.",
+    "file": "audio/colette_q3_target.mp3"
+  },
+  "colette_q3_retry": {
+    "who": "colette",
+    "text": "Presque ! Écoute bien : un croiss-ant, s'il vous plaît.",
+    "file": "audio/colette_q3_retry.mp3"
+  },
+  "colette_q3_ok": {
+    "who": "colette",
+    "text": "Bravo ! Quel bel accent ! Tiens, un croissant frais !",
+    "file": "audio/colette_q3_ok.mp3"
+  },
+  "colette_wrong": {
+    "who": "colette",
+    "text": "Haha, pas celui-là ! Regarde où je montre.",
+    "file": "audio/colette_wrong.mp3"
+  },
+  "mehdi_greet": {
+    "who": "mehdi",
+    "text": "Salut ! Installe-toi en terrasse !",
+    "file": "audio/mehdi_greet.mp3"
+  },
+  "w_cafe": {
+    "who": "mehdi",
+    "text": "le café",
+    "file": "audio/w_cafe.mp3"
+  },
+  "p_cafe": {
+    "who": "mehdi",
+    "text": "Un petit café, s'il vous plaît.",
+    "file": "audio/p_cafe.mp3"
+  },
+  "w_jus": {
+    "who": "mehdi",
+    "text": "le jus d'orange",
+    "file": "audio/w_jus.mp3"
+  },
+  "p_jus": {
+    "who": "mehdi",
+    "text": "Tu veux du jus d'orange ?",
+    "file": "audio/p_jus.mp3"
+  },
+  "w_sucre": {
+    "who": "mehdi",
+    "text": "le sucre",
+    "file": "audio/w_sucre.mp3"
+  },
+  "p_sucre": {
+    "who": "mehdi",
+    "text": "Avec ou sans sucre ?",
+    "file": "audio/p_sucre.mp3"
+  },
+  "w_verre": {
+    "who": "mehdi",
+    "text": "le verre d'eau",
+    "file": "audio/w_verre.mp3"
+  },
+  "p_verre": {
+    "who": "mehdi",
+    "text": "Un grand verre d'eau, merci !",
+    "file": "audio/p_verre.mp3"
+  },
+  "w_cuillere": {
+    "who": "mehdi",
+    "text": "la cuillère",
+    "file": "audio/w_cuillere.mp3"
+  },
+  "p_cuillere": {
+    "who": "mehdi",
+    "text": "Tiens, voilà une petite cuillère.",
+    "file": "audio/p_cuillere.mp3"
+  },
+  "w_chaise": {
+    "who": "mehdi",
+    "text": "la chaise",
+    "file": "audio/w_chaise.mp3"
+  },
+  "p_chaise": {
+    "who": "mehdi",
+    "text": "Assieds-toi sur la chaise !",
+    "file": "audio/p_chaise.mp3"
+  },
+  "w_table": {
+    "who": "mehdi",
+    "text": "la table",
+    "file": "audio/w_table.mp3"
+  },
+  "p_table": {
+    "who": "mehdi",
+    "text": "Je pose ça sur la table.",
+    "file": "audio/p_table.mp3"
+  },
+  "w_euros": {
+    "who": "mehdi",
+    "text": "deux euros",
+    "file": "audio/w_euros.mp3"
+  },
+  "p_euros": {
+    "who": "mehdi",
+    "text": "Ça fait deux euros, merci ! De rien !",
+    "file": "audio/p_euros.mp3"
+  },
+  "mehdi_q1": {
+    "who": "mehdi",
+    "text": "Dis-moi, tu peux me passer le jus d'orange ?",
+    "file": "audio/mehdi_q1.mp3"
+  },
+  "mehdi_q1_hint": {
+    "who": "mehdi",
+    "text": "Là, le verre orange : du jus d'orange !",
+    "file": "audio/mehdi_q1_hint.mp3"
+  },
+  "mehdi_q1_ok": {
+    "who": "mehdi",
+    "text": "Super, merci ! De rien !",
+    "file": "audio/mehdi_q1_ok.mp3"
+  },
+  "mehdi_q2": {
+    "who": "mehdi",
+    "text": "J'ai besoin du sucre pour le café. Où est le sucre ?",
+    "file": "audio/mehdi_q2.mp3"
+  },
+  "mehdi_q2_hint": {
+    "who": "mehdi",
+    "text": "Regarde les petits cubes blancs : le sucre !",
+    "file": "audio/mehdi_q2_hint.mp3"
+  },
+  "mehdi_q2_ok": {
+    "who": "mehdi",
+    "text": "Parfait ! Avec du sucre, c'est meilleur !",
+    "file": "audio/mehdi_q2_ok.mp3"
+  },
+  "mehdi_q3": {
+    "who": "mehdi",
+    "text": "Essaie avec moi ! Dis : du jus d'orange, merci.",
+    "file": "audio/mehdi_q3.mp3"
+  },
+  "mehdi_q3_target": {
+    "who": "mehdi",
+    "text": "Du jus d'orange, merci.",
+    "file": "audio/mehdi_q3_target.mp3"
+  },
+  "mehdi_q3_retry": {
+    "who": "mehdi",
+    "text": "Presque ! Arrondis bien les lèvres : du jus !",
+    "file": "audio/mehdi_q3_retry.mp3"
+  },
+  "mehdi_q3_ok": {
+    "who": "mehdi",
+    "text": "Génial ! Tu prononces super bien le u !",
+    "file": "audio/mehdi_q3_ok.mp3"
+  },
+  "mehdi_wrong": {
+    "who": "mehdi",
+    "text": "Non, pas ça ! Regarde par ici.",
+    "file": "audio/mehdi_wrong.mp3"
+  },
+  "leo_greet": {
+    "who": "leo",
+    "text": "Salut ! Viens jouer au parc !",
+    "file": "audio/leo_greet.mp3"
+  },
+  "w_chien": {
+    "who": "leo",
+    "text": "le chien",
+    "file": "audio/w_chien.mp3"
+  },
+  "p_chien": {
+    "who": "leo",
+    "text": "Regarde, c'est mon chien ! Il est trop mignon !",
+    "file": "audio/p_chien.mp3"
+  },
+  "w_ballrouge": {
+    "who": "leo",
+    "text": "la balle rouge",
+    "file": "audio/w_ballrouge.mp3"
+  },
+  "p_ballrouge": {
+    "who": "leo",
+    "text": "Attrape la balle rouge !",
+    "file": "audio/p_ballrouge.mp3"
+  },
+  "w_ballbleue": {
+    "who": "leo",
+    "text": "la balle bleue",
+    "file": "audio/w_ballbleue.mp3"
+  },
+  "p_ballbleue": {
+    "who": "leo",
+    "text": "Lance la balle bleue !",
+    "file": "audio/p_ballbleue.mp3"
+  },
+  "w_skate": {
+    "who": "leo",
+    "text": "le skate",
+    "file": "audio/w_skate.mp3"
+  },
+  "p_skate": {
+    "who": "leo",
+    "text": "Mon skate roule trop vite !",
+    "file": "audio/p_skate.mp3"
+  },
+  "w_banc": {
+    "who": "leo",
+    "text": "le banc",
+    "file": "audio/w_banc.mp3"
+  },
+  "p_banc": {
+    "who": "leo",
+    "text": "On s'assoit sur le banc ?",
+    "file": "audio/p_banc.mp3"
+  },
+  "w_fontaine": {
+    "who": "leo",
+    "text": "la fontaine",
+    "file": "audio/w_fontaine.mp3"
+  },
+  "p_fontaine": {
+    "who": "leo",
+    "text": "Écoute l'eau de la fontaine !",
+    "file": "audio/p_fontaine.mp3"
+  },
+  "w_arbre": {
+    "who": "leo",
+    "text": "l'arbre",
+    "file": "audio/w_arbre.mp3"
+  },
+  "p_arbre": {
+    "who": "leo",
+    "text": "Il fait frais sous l'arbre.",
+    "file": "audio/p_arbre.mp3"
+  },
+  "w_velo": {
+    "who": "leo",
+    "text": "le vélo",
+    "file": "audio/w_velo.mp3"
+  },
+  "p_velo": {
+    "who": "leo",
+    "text": "Attention, le vélo arrive !",
+    "file": "audio/p_velo.mp3"
+  },
+  "leo_q1": {
+    "who": "leo",
+    "text": "Hé ! Attrape la balle rouge pour mon chien !",
+    "file": "audio/leo_q1.mp3"
+  },
+  "leo_q1_hint": {
+    "who": "leo",
+    "text": "Pas la bleue — la balle rouge, juste là !",
+    "file": "audio/leo_q1_hint.mp3"
+  },
+  "leo_q1_ok": {
+    "who": "leo",
+    "text": "Ouais ! Trop fort ! Regarde comme il est content !",
+    "file": "audio/leo_q1_ok.mp3"
+  },
+  "leo_q2": {
+    "who": "leo",
+    "text": "Attends, j'ai oublié mon skate ! Tu le vois ?",
+    "file": "audio/leo_q2.mp3"
+  },
+  "leo_q2_hint": {
+    "who": "leo",
+    "text": "Là-bas près du banc : le skate !",
+    "file": "audio/leo_q2_hint.mp3"
+  },
+  "leo_q2_ok": {
+    "who": "leo",
+    "text": "Ça marche ! Merci, c'est trop cool !",
+    "file": "audio/leo_q2_ok.mp3"
+  },
+  "leo_q3": {
+    "who": "leo",
+    "text": "À ton tour ! Dis : regarde, c'est trop bien !",
+    "file": "audio/leo_q3.mp3"
+  },
+  "leo_q3_target": {
+    "who": "leo",
+    "text": "Regarde, c'est trop bien !",
+    "file": "audio/leo_q3_target.mp3"
+  },
+  "leo_q3_retry": {
+    "who": "leo",
+    "text": "Pas mal ! Doucement dans la gorge : r-egarde, t-rop bien !",
+    "file": "audio/leo_q3_retry.mp3"
+  },
+  "leo_q3_ok": {
+    "who": "leo",
+    "text": "Trop bien ! Ton accent est incroyable !",
+    "file": "audio/leo_q3_ok.mp3"
+  },
+  "leo_wrong": {
+    "who": "leo",
+    "text": "Haha, non, regarde de ce côté !",
+    "file": "audio/leo_wrong.mp3"
+  },
+  "solange_greet": {
+    "who": "solange",
+    "text": "Bonsoir ! Entre dans ma petite boutique !",
+    "file": "audio/solange_greet.mp3"
+  },
+  "w_chat": {
+    "who": "solange",
+    "text": "le chat",
+    "file": "audio/w_chat.mp3"
+  },
+  "p_chat": {
+    "who": "solange",
+    "text": "C'est mon petit chat ! Il adore les câlins.",
+    "file": "audio/p_chat.mp3"
+  },
+  "w_livre": {
+    "who": "solange",
+    "text": "le livre",
+    "file": "audio/w_livre.mp3"
+  },
+  "p_livre": {
+    "who": "solange",
+    "text": "Ouvre le livre, il y a une belle histoire.",
+    "file": "audio/p_livre.mp3"
+  },
+  "w_parapluie": {
+    "who": "solange",
+    "text": "le parapluie",
+    "file": "audio/w_parapluie.mp3"
+  },
+  "p_parapluie": {
+    "who": "solange",
+    "text": "Prends le parapluie s'il pleut !",
+    "file": "audio/p_parapluie.mp3"
+  },
+  "w_lunettes": {
+    "who": "solange",
+    "text": "les lunettes",
+    "file": "audio/w_lunettes.mp3"
+  },
+  "p_lunettes": {
+    "who": "solange",
+    "text": "Ah, voilà mes lunettes !",
+    "file": "audio/p_lunettes.mp3"
+  },
+  "w_lanterne": {
+    "who": "solange",
+    "text": "la lanterne",
+    "file": "audio/w_lanterne.mp3"
+  },
+  "p_lanterne": {
+    "who": "solange",
+    "text": "La lanterne éclaire toute la rue.",
+    "file": "audio/p_lanterne.mp3"
+  },
+  "w_fleurs": {
+    "who": "solange",
+    "text": "les fleurs",
+    "file": "audio/w_fleurs.mp3"
+  },
+  "p_fleurs": {
+    "who": "solange",
+    "text": "Comme elles sentent bon, ces fleurs !",
+    "file": "audio/p_fleurs.mp3"
+  },
+  "w_cle": {
+    "who": "solange",
+    "text": "la clé",
+    "file": "audio/w_cle.mp3"
+  },
+  "p_cle": {
+    "who": "solange",
+    "text": "Voici la clé de la boîte.",
+    "file": "audio/p_cle.mp3"
+  },
+  "w_boite": {
+    "who": "solange",
+    "text": "la boîte",
+    "file": "audio/w_boite.mp3"
+  },
+  "p_boite": {
+    "who": "solange",
+    "text": "Qu'est-ce qu'il y a dans la boîte ?",
+    "file": "audio/p_boite.mp3"
+  },
+  "solange_q1": {
+    "who": "solange",
+    "text": "Oh là là, où sont mes lunettes ? Tu les vois ?",
+    "file": "audio/solange_q1.mp3"
+  },
+  "solange_q1_hint": {
+    "who": "solange",
+    "text": "Regarde sur l'étagère : les lunettes !",
+    "file": "audio/solange_q1_hint.mp3"
+  },
+  "solange_q1_ok": {
+    "who": "solange",
+    "text": "Ah, merci infiniment ! Je vois tout maintenant !",
+    "file": "audio/solange_q1_ok.mp3"
+  },
+  "solange_q2": {
+    "who": "solange",
+    "text": "J'ai un petit creux... Tu peux m'apporter un croissant de la boulangerie ?",
+    "file": "audio/solange_q2.mp3"
+  },
+  "solange_q2_hint": {
+    "who": "solange",
+    "text": "Va à la boulangerie et prends un croissant !",
+    "file": "audio/solange_q2_hint.mp3"
+  },
+  "solange_q2_ok": {
+    "who": "solange",
+    "text": "Oh, un croissant tout frais de chez Colette ! Merci mille fois !",
+    "file": "audio/solange_q2_ok.mp3"
+  },
+  "solange_q3": {
+    "who": "solange",
+    "text": "Répète après moi : c'est ici, les objets !",
+    "file": "audio/solange_q3.mp3"
+  },
+  "solange_q3_target": {
+    "who": "solange",
+    "text": "C'est ici, les objets !",
+    "file": "audio/solange_q3_target.mp3"
+  },
+  "solange_q3_retry": {
+    "who": "solange",
+    "text": "Très proche ! Fais bien la liaison : c'est-ici, les-z-objets !",
+    "file": "audio/solange_q3_retry.mp3"
+  },
+  "solange_q3_ok": {
+    "who": "solange",
+    "text": "Magnifique ! Quelle belle liaison ! Tu parles déjà comme ici !",
+    "file": "audio/solange_q3_ok.mp3"
+  },
+  "solange_wrong": {
+    "who": "solange",
+    "text": "Oh, ce n'est pas ça... regarde où je montre !",
+    "file": "audio/solange_wrong.mp3"
+  }
+}
