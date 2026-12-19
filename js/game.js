@@ -94,6 +94,29 @@
     accentCheck: document.getElementById("accent-check"),
     accentFeedback: document.getElementById("accent-feedback"),
     accentFeedbackEn: document.getElementById("accent-feedback-en"),
+    accentBody: document.getElementById("accent-body"),
+    accentStop: document.getElementById("accent-stop"),
+    accentCompare: document.getElementById("accent-compare"),
+    recTimer: document.getElementById("rec-timer"),
+    recTimerFill: document.getElementById("rec-timer-fill"),
+    waveLabel: document.getElementById("wave-label"),
+    gradePanel: document.getElementById("grade-panel"),
+    scoreRing: document.getElementById("score-ring"),
+    scoreRingFg: document.getElementById("score-ring-fg"),
+    scoreNum: document.getElementById("score-num"),
+    gradeLabel: document.getElementById("grade-label"),
+    gradeLabelEn: document.getElementById("grade-label-en"),
+    heardLine: document.getElementById("heard-line"),
+    gradeNote: document.getElementById("grade-note"),
+    wordChips: document.getElementById("word-chips"),
+    chipsHint: document.getElementById("chips-hint"),
+    audioNotes: document.getElementById("audio-notes"),
+    coachPanel: document.getElementById("coach-panel"),
+    coachTabs: document.getElementById("coach-tabs"),
+    coachCard: document.getElementById("coach-card"),
+    coachPeekBtn: document.getElementById("coach-peek-btn"),
+    accentCheckTxt: document.getElementById("accent-check-txt"),
+    wordMicBtn: document.getElementById("word-mic-btn"),
     journalModal: document.getElementById("journal-modal"),
     journalClose: document.getElementById("journal-close"),
     journalBody: document.getElementById("journal-body"),
@@ -121,6 +144,9 @@
     // Reset peeked states when switching
     el.speechEn.classList.remove("peeked");
     el.wordEn.classList.remove("peeked");
+    studio.coachPeeked = false;
+    const cpEl = document.getElementById("coach-panel"); if (cpEl) cpEl.classList.remove("peeked");
+    const cbEl = document.getElementById("coach-peek-btn"); if (cbEl) cbEl.classList.remove("on");
 
     // Sync title chips
     if (el.titleModePicker) {
@@ -259,13 +285,14 @@
 
   let wordTimer = null;
   function showWordPill(obj) {
+    state.pillObj = obj;
     el.wordText.innerHTML = obj.html || obj.word;
     el.wordEn.textContent = obj.en || "";
     el.wordEn.classList.remove("peeked");
     el.genderDot.className = "gender-dot " + (obj.gender || "m");
     el.wordPill.classList.add("show");
     clearTimeout(wordTimer);
-    wordTimer = setTimeout(() => el.wordPill.classList.remove("show"), 4600);
+    wordTimer = setTimeout(() => el.wordPill.classList.remove("show"), 7000);
   }
 
   function setSpeech(speaker, clip, text, en, autoPlay = true) {
@@ -420,23 +447,104 @@
     }
   }
 
-  // === ACCENT STUDIO ===
-  function openAccentStudio(quest) {
+  // === ACCENT STUDIO (record · listen back · grade · mouth & tongue coach) ===
+  const COACH = window.ACCENT_COACH;
+  const studio = {
+    target: null,       // { phrase, html, en, clip, quest }
+    result: null,
+    samples: [],
+    hasRecording: false,
+    coachItems: [],     // [{sound, word, next, status, polish}]
+    activeCoach: 0,
+    coachPeeked: false,
+    recStart: 0,
+    timerRaf: null,
+    busy: false
+  };
+
+  const L = {
+    listen:   { fr: "Écoute le modèle, puis appuie sur 🎙️ et parle", en: "Listen to the model, then tap 🎙️ and say it" },
+    recording:{ fr: "🎙️ Je t'écoute… parle, puis appuie sur ■ Stop", en: "Listening… speak, then tap ■ Stop" },
+    analyzing:{ fr: "⏳ Analyse…", en: "Analyzing…" },
+    recorded: { fr: "🎧 Écoute-toi, compare avec le modèle, puis regarde les conseils", en: "Play yourself back, compare with the model, then check the tips" },
+    micErr:   { fr: "🎙️ Micro indisponible — autorise le micro dans le navigateur", en: "Microphone unavailable — allow mic access in your browser" },
+    noSR:     { fr: "Ce navigateur ne peut pas transcrire la parole : pas de note. Écoute ta voix, compare, et touche un mot pour voir la bouche.", en: "This browser can't transcribe speech, so there's no score. Play your voice, compare, and tap a word to see the mouth shape." },
+    heardNone:{ fr: "La reconnaissance vocale n'a rien entendu : pas de note. Réécoute ta voix et touche un mot pour voir la bouche.", en: "Speech recognition heard nothing, so there's no score. Play your voice back and tap a word to see the mouth." },
+    srErr:    { fr: "La reconnaissance vocale a échoué : pas de note. Tu peux quand même comparer ta voix au modèle.", en: "Speech recognition failed, so there's no score. You can still compare your voice with the model." },
+    tapChip:  { fr: "Touche un mot pour voir la bouche et la langue", en: "Tap any word to see its mouth & tongue shape" },
+    polish:   { fr: "✨ Finition native", en: "✨ Native polish" },
+    focus:    { fr: "À travailler", en: "Work on this" }
+  };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function setStatus(key) {
+    el.accentFeedback.textContent = key.fr;
+    el.accentFeedbackEn.textContent = key.en;
+  }
+
+  function findObjectAnywhere(objId) {
+    for (const loc of DATA.locations) {
+      const o = loc.objects.find(x => x.id === objId);
+      if (o) return o;
+    }
+    return null;
+  }
+
+  function openAccentStudio(arg) {
     const loc = getLoc();
-    const q = quest || loc.quests.find(x => x.type === "speak");
-    if (!q) return;
-    state.activeSpeakQuest = q;
-    const cue = DATA.accentCues[q.cue] || DATA.accentCues.nasal;
+    let target = null;
+    if (arg && arg.kind === "word") {
+      const o = arg.obj;
+      target = { phrase: o.word, html: o.html || esc(o.word), en: o.en || "", clip: o.wordClip, quest: null };
+    } else if (arg && arg.kind === "line") {
+      const sp = state.currentSpeech;
+      const speakQ = loc.quests.find(x => x.type === "speak" && x.promptText === sp.text);
+      if (speakQ) target = questTarget(speakQ);
+      else target = { phrase: sp.text, html: esc(sp.text), en: sp.en || "", clip: sp.clip, quest: null };
+    } else if (arg && arg.id) {
+      target = questTarget(arg);
+    } else {
+      const q = loc.quests.find(x => x.type === "speak");
+      if (q) target = questTarget(q);
+      else if (state.currentSpeech && state.currentSpeech.text) {
+        const sp = state.currentSpeech;
+        target = { phrase: sp.text, html: esc(sp.text), en: sp.en || "", clip: sp.clip, quest: null };
+      }
+    }
+    if (!target || !target.phrase) return;
+    studio.target = target;
+    studio.result = null;
+    studio.samples = [];
+    studio.hasRecording = false;
+    studio.coachPeeked = false;
+    state.activeSpeakQuest = target.quest;
+    AUDIO.clearUserRecording();
+    AUDIO.stopUserPlayback();
 
-    el.accentPhrase.innerHTML = q.targetHtml || q.targetPhrase;
-    el.accentPhraseEn.textContent = q.targetEn || "";
-    el.mouthWrap.innerHTML = cue.svg;
-    el.cueBadge.textContent = cue.badge;
-    el.cueTipEn.textContent = cue.tipEn || "";
-    el.cueExamples.innerHTML = cue.examples.map(ex => `<span class="cue-ex">${ex}</span>`).join("");
+    el.accentPhrase.innerHTML = target.html || esc(target.phrase);
+    el.accentPhraseEn.textContent = target.en || "";
+    drawMelody(target.phrase);
 
-    // Melody rhythm dots
-    const beats = cue.beats || [1, 1, 1, 1.35];
+    resetStudioUI();
+    renderCoach(null);
+    el.accentModal.classList.add("open");
+    el.accentBody.scrollTop = 0;
+    requestAnimationFrame(() => AUDIO.drawIdleWave(el.waveCanvas));
+    if (target.clip) AUDIO.playClip(target.clip, { fallbackText: target.phrase });
+  }
+
+  function questTarget(q) {
+    return { phrase: q.targetPhrase, html: q.targetHtml || esc(q.targetPhrase), en: q.targetEn || "", clip: q.targetClip, quest: q };
+  }
+
+  function drawMelody(phrase) {
+    const ws = COACH.words(phrase);
+    const beats = [];
+    ws.forEach(w => { const n = Math.max(1, Math.round(w.replace(/[^aeiouyàâéèêëîïôûùœ]/gi, "").length / 1.6)); for (let i = 0; i < n; i++) beats.push(1); });
+    if (beats.length) beats[beats.length - 1] = 1.35;
     const step = 300 / Math.max(1, beats.length);
     el.accentMelody.innerHTML = beats.map((b, i) => {
       const cx = 24 + i * step + step * 0.35;
@@ -444,19 +552,244 @@
       const col = b > 1.1 ? "#f5c04e" : "#8ec5ff";
       return `<circle cx="${cx.toFixed(1)}" cy="17" r="${r}" fill="${col}"/>`;
     }).join("");
+  }
 
-    el.accentFeedback.textContent = DATA.ui.accentGuide.fr;
-    el.accentFeedbackEn.textContent = DATA.ui.accentGuide.en;
+  function resetStudioUI() {
+    state.recording = false;
+    el.accentMic.classList.remove("rec");
+    el.accentMic.hidden = false;
+    el.accentStop.hidden = true;
+    el.recTimer.hidden = true;
+    el.gradePanel.hidden = true;
     el.accentPlayback.disabled = true;
-    el.accentModal.classList.add("open");
-    AUDIO.playClip(q.targetClip, { fallbackText: q.targetPhrase });
+    el.accentCompare.disabled = true;
+    el.waveLabel.textContent = "〰️";
+    setStatus(L.listen);
+    const q = studio.target && studio.target.quest;
+    el.accentCheckTxt.textContent = q && !state.completedQuests[q.id] ? "J'ai fini" : "Fermer";
   }
 
   function closeAccentStudio() {
-    AUDIO.stopAccentCapture();
+    AUDIO.cancelAccentCapture();
+    AUDIO.stopUserPlayback();
     state.recording = false;
+    stopRecTimer();
     el.accentMic.classList.remove("rec");
     el.accentModal.classList.remove("open");
+  }
+
+  function startRecTimer() {
+    studio.recStart = performance.now();
+    el.recTimer.hidden = false;
+    const tick = () => {
+      const p = Math.min(1, (performance.now() - studio.recStart) / 7000);
+      el.recTimerFill.style.width = (p * 100).toFixed(1) + "%";
+      if (state.recording && p < 1) studio.timerRaf = requestAnimationFrame(tick);
+    };
+    studio.timerRaf = requestAnimationFrame(tick);
+  }
+  function stopRecTimer() {
+    if (studio.timerRaf) cancelAnimationFrame(studio.timerRaf);
+    studio.timerRaf = null;
+    el.recTimer.hidden = true;
+  }
+
+  function beginRecording() {
+    if (!studio.target || state.recording || AUDIO.isCapturing()) return;
+    AUDIO.stopUserPlayback();
+    state.recording = true;
+    el.accentMic.classList.add("rec");
+    el.accentStop.hidden = false;
+    el.gradePanel.hidden = true;
+    el.waveLabel.textContent = "● REC";
+    el.waveLabel.classList.add("live");
+    setStatus(L.recording);
+    startRecTimer();
+
+    AUDIO.startAccentCapture({
+      canvas: el.waveCanvas,
+      onTranscript: (txt) => {
+        if (state.recording) el.accentFeedback.textContent = "🎙️ « " + txt + " »";
+      },
+      onDone: (res) => {
+        state.recording = false;
+        stopRecTimer();
+        el.accentMic.classList.remove("rec");
+        el.accentStop.hidden = true;
+        el.waveLabel.classList.remove("live");
+        el.waveLabel.textContent = res.hasRecording ? "🎧 Ma voix" : "〰️";
+        studio.samples = res.samples || [];
+        studio.hasRecording = !!res.hasRecording;
+        el.accentPlayback.disabled = !res.hasRecording;
+        el.accentCompare.disabled = !res.hasRecording;
+        const result = COACH.grade({
+          target: studio.target.phrase,
+          alternatives: res.alternatives || [],
+          recognition: res.recognition,
+          audio: res.audio
+        });
+        studio.result = result;
+        renderGrade(result);
+        renderCoach(result);
+        setStatus(L.recorded);
+        if (result.scored && result.score >= 85) AUDIO.playSfx("bell");
+      },
+      onError: () => {
+        state.recording = false;
+        stopRecTimer();
+        el.accentMic.classList.remove("rec");
+        el.accentStop.hidden = true;
+        el.waveLabel.classList.remove("live");
+        setStatus(L.micErr);
+      }
+    });
+  }
+
+  function endRecording() {
+    if (!state.recording) return;
+    AUDIO.stopAccentCapture("user");
+    setStatus(L.analyzing);
+  }
+
+  // ---------- grade rendering ----------
+  function scoreColor(score) {
+    if (score >= 85) return "#5be09d";
+    if (score >= 60) return "#f5c04e";
+    return "#ff7a6b";
+  }
+
+  function renderGrade(result) {
+    el.gradePanel.hidden = false;
+    const ring = el.scoreRing;
+    const C = 2 * Math.PI * 34;
+    el.scoreRingFg.style.strokeDasharray = C.toFixed(2);
+    if (result.scored) {
+      ring.classList.remove("unscored");
+      el.scoreNum.textContent = result.score + "%";
+      el.scoreRingFg.style.stroke = scoreColor(result.score);
+      el.scoreRingFg.style.strokeDashoffset = (C * (1 - result.score / 100)).toFixed(2);
+      el.gradeLabel.textContent = result.score + "% · " + result.label.fr;
+      el.gradeLabelEn.textContent = result.label.en;
+      el.gradeLabelEn.hidden = (result.label.en === result.label.fr);
+      el.gradeLabel.style.color = scoreColor(result.score);
+      el.heardLine.innerHTML = `<span class="heard-k">Entendu :</span> « ${esc(result.heard)} »`;
+      el.gradeNote.innerHTML = `<span class="en-cue grade-note-en">Graded by word recognition (what the speech engine heard), plus mic level &amp; pacing — not a lab accent measurement.</span>`;
+    } else {
+      ring.classList.add("unscored");
+      el.scoreNum.textContent = "–";
+      el.scoreRingFg.style.stroke = "rgba(255,255,255,0.25)";
+      el.scoreRingFg.style.strokeDashoffset = C.toFixed(2);
+      el.gradeLabel.textContent = "Pas de note";
+      el.gradeLabel.style.color = "var(--gold-soft)";
+      el.gradeLabelEn.textContent = "No score";
+      el.gradeLabelEn.hidden = false;
+      const note = result.recognition === "unsupported" ? L.noSR : (result.recognition === "error" ? L.srErr : L.heardNone);
+      el.heardLine.innerHTML = "";
+      el.gradeNote.innerHTML = `<span class="note-fr">${esc(note.fr)}</span><span class="en-cue grade-note-en">${esc(note.en)}</span>`;
+    }
+
+    // Word chips: use analysis words so chip index maps to sounds
+    const analysis = COACH.analyzePhrase(studio.target.phrase);
+    el.wordChips.innerHTML = analysis.map((a, i) => {
+      const wr = result.words[i] || { status: "neutral" };
+      const st = result.scored ? wr.status : "neutral";
+      const ico = st === "green" ? "✓" : st === "amber" ? "≈" : st === "coral" ? "✗" : "👄";
+      const heard = result.scored && wr.heard && COACH.normWord(wr.heard) !== COACH.normWord(a.word) ? `<small class="chip-heard">${esc(wr.heard)}</small>` : "";
+      return `<button class="word-chip ${st}" data-idx="${i}"><span class="chip-ico">${ico}</span><span class="chip-w">${esc(a.word)}</span>${heard}</button>`;
+    }).join("");
+    el.wordChips.querySelectorAll(".word-chip").forEach(btn => {
+      btn.addEventListener("click", () => showCoachForWord(Number(btn.dataset.idx)));
+    });
+    el.chipsHint.innerHTML = `<span class="hint-fr">👆 ${esc(L.tapChip.fr)}</span><span class="en-cue hint-en">${esc(L.tapChip.en)}</span>`;
+
+    el.audioNotes.innerHTML = (result.notes || []).map(n =>
+      `<div class="audio-note"><span class="note-fr">🔈 ${esc(n.fr)}</span><span class="en-cue grade-note-en">${esc(n.en)}</span></div>`
+    ).join("");
+  }
+
+  // ---------- coach rendering ----------
+  function renderCoach(result) {
+    if (!studio.target) return;
+    const { plan, analysis } = COACH.coachingPlan(studio.target.phrase, result);
+    studio.analysis = analysis;
+    let items = plan.slice();
+    if (!items.length) {
+      // phrase with no special target: show steady-vowel basics
+      items = [{ sound: "e_closed", word: analysis[0] ? analysis[0].word : "", status: "neutral" }];
+    }
+    studio.coachItems = items;
+    studio.activeCoach = 0;
+    drawCoachTabs();
+    drawCoachCard();
+  }
+
+  function showCoachForWord(idx) {
+    const a = studio.analysis && studio.analysis[idx];
+    if (!a) return;
+    const status = studio.result && studio.result.scored && studio.result.words[idx] ? studio.result.words[idx].status : "neutral";
+    let sounds = a.sounds.map(s => s.id);
+    if (!sounds.length) {
+      // No special trouble sound: if next word starts with vowel and liaison applies it's covered; else show vowel steadiness
+      sounds = ["e_closed"];
+    }
+    const pri = (id) => { const k = COACH.PRIORITY.indexOf(id); return k < 0 ? 99 : k; };
+    sounds.sort((x, y) => pri(x) - pri(y));
+    studio.coachItems = sounds.map(id => ({ sound: id, word: a.word, next: a.next, status, fromChip: true }));
+    studio.activeCoach = 0;
+    el.wordChips.querySelectorAll(".word-chip").forEach(b => b.classList.toggle("selected", Number(b.dataset.idx) === idx));
+    drawCoachTabs();
+    drawCoachCard();
+    el.coachPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    AUDIO.playSfx("tap");
+  }
+
+  function drawCoachTabs() {
+    el.coachTabs.innerHTML = studio.coachItems.map((it, i) => {
+      const s = COACH.SOUNDS[it.sound];
+      const st = it.status && it.status !== "neutral" ? it.status : "";
+      const w = it.sound === "liaison" && it.next ? `${it.word} ${it.next}` : it.word;
+      return `<button class="coach-tab ${i === studio.activeCoach ? "active" : ""} ${st}" data-i="${i}"><span class="ct-sound">${esc(s.short)}</span><span class="ct-word">${esc(w)}</span></button>`;
+    }).join("");
+    el.coachTabs.querySelectorAll(".coach-tab").forEach(b => {
+      b.addEventListener("click", () => { studio.activeCoach = Number(b.dataset.i); drawCoachTabs(); drawCoachCard(); });
+    });
+  }
+
+  function tipRow(icon, labelFr, labelEn, tip) {
+    return `<div class="tip-row">
+      <div class="tip-ico">${icon}</div>
+      <div class="tip-txt">
+        <div class="tip-label">${labelFr} <span class="en-cue tip-label-en">· ${labelEn}</span></div>
+        <div class="tip-fr">${esc(tip.fr)}</div>
+        <div class="coach-en tip-en">${esc(tip.en)}</div>
+      </div>
+    </div>`;
+  }
+
+  function drawCoachCard() {
+    const it = studio.coachItems[studio.activeCoach];
+    if (!it) { el.coachCard.innerHTML = ""; return; }
+    const s = COACH.SOUNDS[it.sound];
+    const wordLabel = it.sound === "liaison" && it.next ? `${it.word}‿${it.next}` : it.word;
+    let tag = "";
+    if (it.polish) tag = `<span class="coach-tag polish">${L.polish.fr} <span class="en-cue">· ${L.polish.en}</span></span>`;
+    else if (it.status === "coral" || it.status === "amber") tag = `<span class="coach-tag ${it.status}">${L.focus.fr} <span class="en-cue">· ${L.focus.en}</span></span>`;
+    el.coachCard.innerHTML = `
+      <div class="coach-svg">${COACH.mouthSvg(it.sound)}</div>
+      <div class="coach-info">
+        <div class="coach-badges"><span class="cue-badge">${esc(s.badge)}</span>${wordLabel ? `<span class="coach-word">${esc(wordLabel)}</span>` : ""}${tag}</div>
+        <div class="coach-title-fr">${esc(s.title.fr)}</div>
+        <div class="coach-en coach-title-en">${esc(s.title.en)}</div>
+        ${tipRow("👅", "Langue", "Tongue", s.tongue)}
+        ${tipRow("👄", "Lèvres", "Lips", s.lips)}
+        ${tipRow("💨", "Air", "Air", s.air)}
+        <div class="cue-examples">${s.examples.map(ex => `<span class="cue-ex">${esc(ex)}</span>`).join("")}</div>
+      </div>`;
+    el.coachPanel.classList.toggle("peeked", studio.coachPeeked);
+  }
+
+  function syncCoachPeekBtn() {
+    el.coachPeekBtn.classList.toggle("on", studio.coachPeeked);
   }
 
   // === STICKER JOURNAL ===
@@ -549,70 +882,49 @@
       }
     }
   });
-  el.btnMicOpen.addEventListener("click", () => openAccentStudio());
+  el.btnMicOpen.addEventListener("click", () => openAccentStudio({ kind: "line" }));
 
   el.accentClose.addEventListener("click", closeAccentStudio);
   el.accentModal.addEventListener("click", (e) => { if (e.target === el.accentModal) closeAccentStudio(); });
-  el.accentListen.addEventListener("click", () => {
-    const q = state.activeSpeakQuest;
-    if (q) AUDIO.playClip(q.targetClip, { fallbackText: q.targetPhrase });
+
+  function playNative(slow) {
+    const t = studio.target;
+    if (!t) return Promise.resolve();
+    if (t.clip) return AUDIO.playClip(t.clip, { slow, fallbackText: t.phrase });
+    return Promise.resolve();
+  }
+  el.accentListen.addEventListener("click", () => { AUDIO.stopUserPlayback(); playNative(false); });
+  el.accentSlow.addEventListener("click", () => { AUDIO.stopUserPlayback(); playNative(true); });
+  el.accentPlayback.addEventListener("click", () => {
+    if (!studio.hasRecording) return;
+    AUDIO.playUserRecording({ canvas: el.waveCanvas, samples: studio.samples });
   });
-  el.accentSlow.addEventListener("click", () => {
-    const q = state.activeSpeakQuest;
-    if (q) AUDIO.playClip(q.targetClip, { slow: true, fallbackText: q.targetPhrase });
+  el.accentCompare.addEventListener("click", async () => {
+    if (!studio.hasRecording || studio.busy) return;
+    studio.busy = true;
+    el.accentCompare.classList.add("playing");
+    try {
+      await AUDIO.playCompare(() => playNative(false), { canvas: el.waveCanvas, samples: studio.samples });
+    } finally {
+      studio.busy = false;
+      el.accentCompare.classList.remove("playing");
+    }
   });
-  el.accentPlayback.addEventListener("click", () => AUDIO.playUserRecording());
 
   el.accentMic.addEventListener("click", () => {
-    const q = state.activeSpeakQuest;
-    if (!q) return;
-    if (state.recording) {
-      AUDIO.stopAccentCapture();
-      state.recording = false;
-      el.accentMic.classList.remove("rec");
-      return;
-    }
-    state.recording = true;
-    el.accentMic.classList.add("rec");
-    el.accentFeedback.textContent = DATA.ui.recording.fr;
-    el.accentFeedbackEn.textContent = DATA.ui.recording.en;
+    if (state.recording) endRecording();
+    else beginRecording();
+  });
+  el.accentStop.addEventListener("click", () => endRecording());
 
-    AUDIO.startAccentCapture({
-      canvas: el.waveCanvas,
-      keywords: q.keywords,
-      onTranscript: (txt) => {
-        el.accentFeedback.textContent = `“${txt}”`;
-      },
-      onDone: (res) => {
-        state.recording = false;
-        el.accentMic.classList.remove("rec");
-        el.accentPlayback.disabled = !res.hasRecording;
-        const loc = getLoc();
-        if (res.pass) {
-          el.accentFeedback.textContent = `✓ ${q.okText}`;
-          el.accentFeedbackEn.textContent = q.okEn || "";
-          setTimeout(() => {
-            closeAccentStudio();
-            completeQuest(loc, q);
-          }, 900);
-        } else {
-          AUDIO.playSfx("gentle");
-          el.accentFeedback.textContent = q.retryText;
-          el.accentFeedbackEn.textContent = q.retryEn || "";
-          AUDIO.playClip(q.retryClip, { fallbackText: q.retryText });
-        }
-      },
-      onError: () => {
-        state.recording = false;
-        el.accentMic.classList.remove("rec");
-        el.accentFeedback.textContent = "🎙️ Micro indisponible — écoute et clique ✓";
-        el.accentFeedbackEn.textContent = "Microphone unavailable — listen, practice aloud, and tap ✓";
-      }
-    });
+  el.coachPeekBtn.addEventListener("click", () => {
+    studio.coachPeeked = !studio.coachPeeked;
+    el.coachPanel.classList.toggle("peeked", studio.coachPeeked);
+    syncCoachPeekBtn();
   });
 
   el.accentCheck.addEventListener("click", () => {
-    const q = state.activeSpeakQuest;
+    const q = studio.target && studio.target.quest;
     const loc = getLoc();
     closeAccentStudio();
     if (q && !state.completedQuests[q.id]) {
@@ -620,6 +932,67 @@
     }
   });
 
+  // Word pill quick-practice mic
+  el.wordMicBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const obj = state.pillObj;
+    if (!obj) return;
+    clearTimeout(wordTimer);
+    el.wordPill.classList.remove("show");
+    openAccentStudio({ kind: "word", obj });
+  });
+  // Keep the pill on screen longer so the mic is easy to tap
+  el.wordPill.addEventListener("pointerdown", () => {
+    clearTimeout(wordTimer);
+    wordTimer = setTimeout(() => el.wordPill.classList.remove("show"), 7000);
+  });
+
+  // Test hook for automated verification (simulated recognition results; never used in normal play)
+  window.__RDL_TEST__ = {
+    openStudioForWord(objId) {
+      const o = findObjectAnywhere(objId);
+      if (o) openAccentStudio({ kind: "word", obj: o });
+      return !!o;
+    },
+    openStudioForQuest() { openAccentStudio(); },
+    showPill(objId) {
+      const loc = getLoc();
+      const o = loc.objects.find(x => x.id === objId) || findObjectAnywhere(objId);
+      if (!o) return false;
+      state.pillObj = o;
+      showWordPill(o);
+      clearTimeout(wordTimer);
+      return true;
+    },
+    simulateAttempt(alternatives, opts = {}) {
+      if (!studio.target) return null;
+      const samples = opts.samples || Array.from({ length: 160 }, (_, i) => {
+        const env = Math.sin(Math.PI * Math.min(1, Math.max(0, (i - 12) / 120)));
+        return Math.max(0.004, env * (0.25 + 0.2 * Math.abs(Math.sin(i * 0.37))) * (i > 132 ? 0 : 1));
+      });
+      studio.samples = samples;
+      studio.hasRecording = true;
+      AUDIO.drawBars(el.waveCanvas, samples, {});
+      el.waveLabel.textContent = "🎧 Ma voix";
+      el.accentPlayback.disabled = false;
+      el.accentCompare.disabled = false;
+      const result = COACH.grade({
+        target: studio.target.phrase,
+        alternatives: alternatives || [],
+        recognition: opts.recognition || ((alternatives && alternatives.length) ? "ok" : "none"),
+        audio: opts.audio || { duration: 2.6, peak: 0.32, voicedDuration: 1.7, cutStart: false, cutEnd: false }
+      });
+      studio.result = result;
+      renderGrade(result);
+      renderCoach(result);
+      setStatus(L.recorded);
+      return result;
+    },
+    setMode(m) { applyImmersionMode(m); },
+    goTo(i) { switchLocation(i, false); },
+    start() { el.titleOverlay.classList.add("hidden"); },
+    state: () => ({ target: studio.target, result: studio.result, recording: state.recording })
+  };
   // Title mode chips
   el.titleModePicker.querySelectorAll(".mode-chip").forEach(btn => {
     btn.addEventListener("click", () => applyImmersionMode(btn.dataset.mode));

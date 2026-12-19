@@ -49,6 +49,7 @@
           <span class="gender-dot" id="gender-dot"></span>
           <span class="word-fr" id="word-text"></span>
           <button class="peek-mini-btn" id="word-peek-btn" aria-label="Voir en anglais">👁️</button>
+          <button class="word-mic-btn" id="word-mic-btn" aria-label="Studio Accent" title="Studio Accent">🎙️</button>
         </div>
         <div class="word-en en-cue" id="word-en"></div>
       </div>
@@ -91,44 +92,80 @@
 
   <!-- ACCENT STUDIO MODAL -->
   <div class="modal-backdrop" id="accent-modal">
-    <div class="accent-sheet">
+    <div class="accent-sheet" role="dialog" aria-modal="true" aria-label="Studio Accent">
       <div class="sheet-header">
         <div>
           <div class="sheet-title">🎙️ Studio Accent</div>
-          <div class="sheet-sub en-cue" id="accent-sub-en">Listen, then tap the mic and say it in French</div>
+          <div class="sheet-sub"><span class="fr-sub">Écoute · Enregistre · Compare · Prononce</span><span class="en-cue accent-sub-en" id="accent-sub-en">Listen · Record · Compare · Get mouth &amp; tongue tips</span></div>
         </div>
         <button class="close-btn" id="accent-close" aria-label="Fermer">✕</button>
       </div>
-      <div class="accent-body">
+      <div class="accent-body" id="accent-body">
         <div class="accent-target-box">
           <div class="accent-phrase" id="accent-phrase"></div>
           <div class="accent-phrase-en en-cue" id="accent-phrase-en"></div>
           <svg class="accent-melody" id="accent-melody" viewBox="0 0 340 34"></svg>
         </div>
 
-        <div class="accent-cue-row">
-          <div class="mouth-svg-wrap" id="mouth-svg-wrap"></div>
-          <div class="cue-visual-legend">
-            <div class="cue-badge" id="cue-badge"></div>
-            <div class="cue-tip-en en-cue" id="cue-tip-en"></div>
-            <div class="cue-examples" id="cue-examples"></div>
-          </div>
+        <!-- Record controls -->
+        <div class="accent-controls">
+          <button class="act-btn mic-main" id="accent-mic" aria-label="Enregistrer">🎙️</button>
+          <button class="stop-btn" id="accent-stop" hidden>■ Stop</button>
         </div>
+        <div class="rec-status" id="rec-status">
+          <span class="rec-status-fr" id="accent-feedback">🔊 → 🎙️</span>
+          <span class="rec-status-en en-cue" id="accent-feedback-en">Tap 🔊 to listen, then tap 🎙️ and say it</span>
+        </div>
+        <div class="rec-timer" id="rec-timer" hidden><span id="rec-timer-fill"></span></div>
 
         <div class="wave-wrap">
-          <canvas id="wave-canvas" width="520" height="58"></canvas>
+          <canvas id="wave-canvas" width="520" height="64"></canvas>
+          <div class="wave-label" id="wave-label">〰️</div>
         </div>
 
-        <div class="accent-controls">
-          <button class="act-btn" id="accent-listen" aria-label="Écouter">🔊</button>
-          <button class="act-btn" id="accent-slow" aria-label="Lentement">🐢</button>
-          <button class="act-btn mic-main" id="accent-mic" aria-label="Parler">🎙️</button>
-          <button class="act-btn" id="accent-playback" aria-label="Réécouter" disabled>🎧</button>
-          <button class="act-btn ok-check" id="accent-check" aria-label="Valider">✓</button>
+        <!-- Listen back & compare -->
+        <div class="playback-row" id="playback-row">
+          <button class="pb-btn" id="accent-listen"><span class="pb-ico">▶</span><span class="pb-txt"><span class="pb-fr">Modèle</span><span class="pb-en">Native</span></span></button>
+          <button class="pb-btn" id="accent-slow"><span class="pb-ico">🐢</span><span class="pb-txt"><span class="pb-fr">Lent</span><span class="pb-en">Slow</span></span></button>
+          <button class="pb-btn mine" id="accent-playback" disabled><span class="pb-ico">▶</span><span class="pb-txt"><span class="pb-fr">Ma voix</span><span class="pb-en">My Voice</span></span></button>
+          <button class="pb-btn compare" id="accent-compare" disabled><span class="pb-ico">⇄</span><span class="pb-txt"><span class="pb-fr">Comparer</span><span class="pb-en">Compare</span></span></button>
         </div>
 
-        <div class="accent-feedback" id="accent-feedback">🔊 → 🎙️</div>
-        <div class="accent-feedback-en en-cue" id="accent-feedback-en">Tap 🔊 to listen, then tap 🎙️ to speak</div>
+        <!-- Grade -->
+        <div class="grade-panel" id="grade-panel" hidden>
+          <div class="grade-top">
+            <div class="score-ring" id="score-ring">
+              <svg viewBox="0 0 80 80" aria-hidden="true">
+                <circle class="ring-bg" cx="40" cy="40" r="34"/>
+                <circle class="ring-fg" id="score-ring-fg" cx="40" cy="40" r="34"/>
+              </svg>
+              <div class="score-num" id="score-num">–</div>
+            </div>
+            <div class="grade-copy">
+              <div class="grade-label" id="grade-label"></div>
+              <div class="grade-label-en en-cue" id="grade-label-en"></div>
+              <div class="heard-line" id="heard-line"></div>
+              <div class="grade-note" id="grade-note"></div>
+            </div>
+          </div>
+          <div class="word-chips" id="word-chips"></div>
+          <div class="chips-hint" id="chips-hint"></div>
+          <div class="audio-notes" id="audio-notes"></div>
+        </div>
+
+        <!-- Articulation coach -->
+        <div class="coach-panel" id="coach-panel">
+          <div class="coach-head">
+            <div class="coach-head-title" id="coach-title">👄 Bouche &amp; langue</div>
+            <button class="coach-peek-btn" id="coach-peek-btn" aria-label="?">?</button>
+          </div>
+          <div class="coach-tabs" id="coach-tabs"></div>
+          <div class="coach-card" id="coach-card"></div>
+        </div>
+
+        <div class="accent-footer">
+          <button class="done-btn" id="accent-check">✓ <span id="accent-check-txt">Continuer</span></button>
+        </div>
       </div>
     </div>
   </div>
@@ -183,6 +220,7 @@
   <script src="js/art.js"></script>
   <script src="js/stage3d.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/accent-coach.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>
